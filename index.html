@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PassVault, демо</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Демо PassVault: пароли в виде переписки. Настоящие пароли не вводите.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--peach:#ffd3c2;--soft:#ffeae2;--ink:#23201f;--mute:#5c5250;--teal:#0b5c5e;--fire:#f2542d;--bad:#b0300f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--peach);color:var(--ink);font:500 17px/1.4 Nunito,'Segoe UI',sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input::placeholder{color:#75625c;opacity:1}
+h1,h2,p{margin:0}
+.b{min-height:52px;padding:0 26px;border-radius:26px;font-weight:800;background:var(--soft)}
+.b.go{background:var(--teal);color:#fff}
+.b.hot{background:var(--fire);color:#1d0d08}
+.t{min-height:44px;font-weight:800;color:var(--teal)}
+.t.bad{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.row .b{flex:1 1 150px;padding:0 14px}
+.demo{font-size:15px;color:var(--mute);text-wrap:pretty}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.card{width:min(100%,520px);background:#fff;border-radius:30px;padding:34px clamp(20px,5vw,38px);display:flex;flex-direction:column;gap:18px}
+.card h1{font-weight:800;font-size:34px;line-height:1.1;text-wrap:balance}
+.f{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.f input{height:54px;border:0;border-radius:18px;background:var(--soft);padding:0 18px;font-weight:700;width:100%}
+.err{color:var(--bad);font-weight:700}
+.code{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-weight:800;font-size:clamp(20px,6vw,27px);letter-spacing:.04em;text-align:center}
+.code span{background:var(--soft);border-radius:14px;padding:12px 0}
+.app{display:grid;grid-template-columns:350px minmax(0,1fr);height:100vh;height:100dvh}
+.side{background:#fff;display:flex;flex-direction:column;min-height:0;padding:22px 14px 14px;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 10px}
+.top h1{font-weight:800;font-size:26px}
+.find{margin:0 10px;height:48px;border:0;border-radius:24px;background:var(--soft);padding:0 20px;flex:none}
+.list{overflow-y:auto;flex:1;display:flex;flex-direction:column}
+.it{display:flex;align-items:center;gap:14px;text-align:left;border-radius:16px;padding:9px 10px;min-height:64px;flex:none}
+.it[aria-current=true]{background:var(--soft)}
+.it b{display:block;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it small{display:block;font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it small.w{color:var(--bad)}
+.it>span:last-child{flex:1}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.foot{padding:0 10px;display:flex;flex-direction:column;gap:8px}
+.chat{display:flex;flex-direction:column;min-height:0;padding:0 clamp(12px,3vw,48px) 20px}
+.back{display:none}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;width:100%;max-width:780px;align-self:center;padding:24px 2px 16px}
+.log>:first-child{margin-top:auto}
+.m{max-width:82%;padding:13px 20px;border-radius:24px 24px 24px 6px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:12px;flex:none}
+.m.me{align-self:flex-end;background:var(--teal);color:#fff;border-radius:24px 24px 6px 24px;gap:0;margin-top:10px}
+.m.card2{width:min(100%,480px);max-width:100%;padding:20px}
+.m h2{font-weight:800;font-size:24px;line-height:1.15}
+.m .pw{font-weight:700;font-size:19px;background:var(--soft);border-radius:14px;padding:10px 16px}
+.m .f input{height:48px}
+.send{width:100%;max-width:780px;align-self:center;background:#fff;border-radius:30px;padding:10px 10px 10px 26px;display:flex;align-items:center;gap:8px 18px;flex:none}
+.send label{flex:1 1 170px;font-size:14px;color:var(--mute);display:flex;flex-direction:column}
+.send label+label{flex-basis:220px}
+.send input{border:0;background:none;height:32px;padding:0;font-weight:700;font-size:18px;color:var(--ink);width:100%;outline:none!important}
+.send:focus-within{box-shadow:0 0 0 3px var(--teal)}
+.log,.list{scrollbar-width:thin;scrollbar-color:#c98f7c transparent}
+.send .t{flex:none}
+.send .b{min-width:138px}
+.only{display:none}
+@media(max-width:780px){
+.app{grid-template-columns:minmax(0,1fr)}
+.app[data-pane=list] .chat,.app[data-pane=chat] .side{display:none}
+.back{display:block;align-self:flex-start;padding:8px 6px 0}
+.only{display:block}
+.chat{padding-bottom:12px}
+.m{max-width:90%}
+.send{flex-wrap:wrap;border-radius:26px;padding:14px 16px}
+.send label,.send label+label{flex:1 1 60%}
+.send .b{flex:1 1 100%}
+}
+@media print{body{background:#fff}.noprint{display:none!important}.gate{display:block}.code span{background:none;border:2px solid #000}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+{
+'use strict';
+// ---------- маленький помощник для разметки: только текст, никакого innerHTML ----------
+const h = (tag, props, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat().filter((x) => x != null && x !== false));
+  return e;
+};
+const root = document.getElementById('root');
+const btn = (text, onclick, cls = 'b') => h('button', { type: 'button', class: cls, onclick }, text);
+const field = (label, id, extra) => {
+  const input = h('input', { id, type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', ...extra });
+  return { box: h('label', { class: 'f', for: id }, label, input), input };
+};
+
+// ---------- шифрование ----------
+const te = new TextEncoder(), td = new TextDecoder();
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+const pick = (n) => { const max = 2 ** 32 - (2 ** 32 % n); let x; do x = crypto.getRandomValues(new Uint32Array(1))[0]; while (x >= max); return x % n; };
+const b64 = (u) => { let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s); };
+const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const cleanPw = (s) => s.normalize('NFKC').trim().replace(/\s+/g, ' ');
+const aes = (raw) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const kdf = async (pw, salt) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000 },
+  await crypto.subtle.importKey('raw', te.encode(cleanPw(pw)), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+const recKey = async (r) => crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: te.encode('passvault/demo/recovery') },
+  await crypto.subtle.importKey('raw', r, 'HKDF', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+const seal = async (key, bytes, aad) => { const iv = rnd(12); return b64(iv) + '.' + b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(aad) }, key, bytes))); };
+const open = async (key, s, aad) => { const [iv, c] = s.split('.').map(un64); return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: te.encode(aad) }, key, c)); };
+
+const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const to32 = (u, chars) => { let bits = '', o = ''; for (const c of u) bits += c.toString(2).padStart(8, '0'); for (let i = 0; i < chars; i++) o += B32[parseInt(bits.slice(i * 5, i * 5 + 5), 2)]; return o; };
+const sheetCode = async (r) => (to32(r, 32) + to32(new Uint8Array(await crypto.subtle.digest('SHA-256', r)), 4)).match(/.{4}/g);
+const readCode = async (s) => {
+  const t = s.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+  if (t.length !== 36 || [...t].some((c) => !B32.includes(c))) return null;
+  const bits = [...t.slice(0, 32)].map((c) => B32.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const r = Uint8Array.from(bits.match(/.{8}/g), (x) => parseInt(x, 2));
+  return (await sheetCode(r)).join('') === t ? r : null;
+};
+
+const KEY = 'passvault-demo'; let mem = null;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch { return mem; } };
+const store = (v) => { mem = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* хранится до закрытия вкладки */ } };
+const wipe = () => { mem = null; try { localStorage.removeItem(KEY); } catch { /* нечего стирать */ } };
+
+let box = load(), vk = null, vkRaw = null, items = [], saving = Promise.resolve();
+const save = () => (saving = saving.then(async () => {
+  if (!vk) return;
+  const rev = box.rev + 1;
+  const next = { ...box, rev, blob: await seal(vk, te.encode(JSON.stringify(items)), 'blob|' + rev) };
+  box = next; store(box);
+}));
+const create = async (login, pw, seed, example) => {
+  vkRaw = rnd(32); vk = await aes(vkRaw); const salt = rnd(16), r = rnd(20); items = seed;
+  box = { v: 1, login, salt: b64(salt), wrapM: await seal(await kdf(pw, salt), vkRaw, 'master'), wrapR: await seal(await recKey(r), vkRaw, 'recovery'), rev: 0, example };
+  await save(); return r;
+};
+const enter = async (raw) => { const k = await aes(raw); items = JSON.parse(td.decode(await open(k, box.blob, 'blob|' + box.rev))); vk = k; vkRaw = raw; };
+const lock = () => { vk = null; vkRaw?.fill(0); vkRaw = null; items = []; gateLock(); };
+
+// ---------- умные функции ----------
+const SV = [['Gmail', 'гмейл', 'гмаил', 'джимейл', 'gmail', 'гугл', 'google'], ['Приват24', 'приват', 'privat'], ['monobank', 'монобанк', 'моно', 'mono'], ['Instagram', 'инста', 'инстаграм', 'instagram', 'insta'],
+  ['Netflix', 'нетфликс', 'netflix'], ['Steam', 'стим', 'steam'], ['Zoom', 'зум', 'zoom'], ['Telegram', 'телеграм', 'телега', 'тг', 'telegram'], ['Facebook', 'фейсбук', 'фб', 'facebook'], ['YouTube', 'ютуб', 'ютюб', 'youtube'],
+  ['TikTok', 'тикток', 'tiktok'], ['WhatsApp', 'ватсап', 'вотсап', 'whatsapp'], ['Viber', 'вайбер', 'viber'], ['ВКонтакте', 'вк', 'вконтакте', 'vk'], ['Spotify', 'спотифай', 'spotify'], ['Apple', 'эпл', 'айклауд', 'apple', 'icloud', 'айфон'],
+  ['Microsoft', 'майкрософт', 'аутлук', 'outlook', 'microsoft', 'виндовс'], ['Discord', 'дискорд', 'discord'], ['GitHub', 'гитхаб', 'github'], ['PayPal', 'пейпал', 'paypal'], ['Amazon', 'амазон', 'amazon'], ['AliExpress', 'алиэкспресс', 'алик', 'aliexpress'],
+  ['Розетка', 'розетка', 'rozetka'], ['OLX', 'олх', 'olx'], ['Новая почта', 'новая почта', 'нова пошта'], ['Дія', 'дия', 'дія'], ['Госуслуги', 'госуслуги'], ['Сбер', 'сбер', 'сбербанк'], ['Роутер', 'роутер', 'router', 'модем'], ['Wi-Fi', 'вайфай', 'вай фай', 'wifi', 'wi-fi'],
+  ['Домофон', 'домофон'], ['Почта', 'почта', 'мейл', 'ukr.net', 'mail', 'имейл'], ['LinkedIn', 'линкедин', 'linkedin'], ['X', 'твиттер', 'twitter'], ['Epic Games', 'эпик', 'epic'], ['PlayStation', 'плейстейшн', 'пс5', 'playstation'], ['Booking', 'букинг', 'booking'], ['Uber', 'убер', 'uber'], ['Bolt', 'болт', 'bolt']];
+const NOLOGIN = ['Роутер', 'Wi-Fi', 'Домофон'];
+const low = (s) => s.toLowerCase().replace(/ё/g, 'е');
+const words = (s) => low(s).split(/[^a-zа-яіїєґ0-9@._-]+/).filter(Boolean);
+const service = (note) => { const t = ' ' + words(note.replace(/\S+@\S+/g, ' ')).join(' ') + ' '; for (const [n, ...a] of SV) if (a.some((x) => t.includes(' ' + x + ' ') || (x.length > 3 && t.includes(' ' + x)))) return n; return ''; };
+const splitLogin = (note) => {
+  const m = note.match(/[^\s,;:]+@[^\s,;]+\.[a-zа-я]{2,}/i) || note.match(/\+?\d[\d ()-]{8,}\d/) || note.match(/@[a-z0-9_.]{3,}/i);
+  const n = !m && note.match(/(?:^|\s)(?:логин|ник|login)\s*[:=]?\s*([^\s,;]+)/i);
+  const login = m ? m[0].trim() : n ? n[1] : '';
+  const rest = login ? note.replace(m ? m[0] : n[0], ' ').replace(/\s+/g, ' ').replace(/^[\s,;:]+|[\s,;:]+$/g, '') : note.trim();
+  return { note: rest || login, login };
+};
+const COMMON = ['password', 'qwerty', 'admin', 'пароль', '12345', 'йцукен', 'iloveyou', 'letmein', 'welcome', 'monkey', '11111', '00000', 'abc123', 'любимая', 'парол'];
+const weak = (p) => {
+  const l = low(p);
+  if (p.length < 8) return 'Слишком короткий пароль';
+  if (COMMON.some((c) => l.includes(c))) return 'Слабый пароль, его пробуют первым';
+  if (/^[\d\s.-]+$/.test(p)) return 'Слабый пароль, одни цифры';
+  if (/^[a-zа-яіїєґ]+[\d]{0,4}[!.?]?$/i.test(p)) return 'Слабый пароль, одно слово с цифрами';
+  const pool = (/[a-z]/.test(p) && 26) + (/[A-Z]/.test(p) && 26) + (/\d/.test(p) && 10) + (/[а-яіїєґ]/i.test(p) && 33) + (/[^a-zа-яіїєґ\d]/i.test(p) && 20);
+  return new Set(p).size < 5 || p.length * Math.log2(pool || 1) < 52 ? 'Слабый пароль, легко подобрать' : '';
+};
+const twin = (d) => items.find((x) => x.id !== d.id && x.password === d.password);
+const trouble = (d) => { const t = twin(d); return t ? 'Такой же, как у «' + t.note.split(',')[0] + '»' : weak(d.password); };
+const makePw = () => { const A = 'abcdefghijkmnpqrstuvwxyz', U = 'ABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789', all = A + U + D; let p; do p = Array.from({ length: 16 }, () => all[pick(all.length)]).join(''); while (!/[a-z]/.test(p) || !/[A-Z]/.test(p) || !/\d/.test(p)); return p.match(/.{4}/g).join('-'); };
+const RU = 'абрикос автобус азбука айсберг аквариум альбом ананас антенна апельсин арбуз аромат астра багаж базар балкон банан барабан батон башня беседа билет блокнот богатырь борода брелок бульвар бумага ваза вагон валенок варежка василек ведро велосипед вершина ветер вечер вишня водопад вокзал воробей ворота высота газета галстук гамак гараж гвоздика гитара глобус голубь горизонт гранат гриб громоотвод груша дача дворец дельфин деревня дождик долина дорога дракон дудка дыня жасмин желудь журавль забор заколка замок запас звезда зеркало зима золото зонтик игрушка изба изюм индюк искра кабинет календарь калитка каменщик камыш канат карман карусель каштан кедр кефир кинозал кирпич клубника ковер колодец компас конверт корабль корзина костер кофта крапива кресло крокус кружка кувшин лабиринт лавка ладонь лампа ландыш лебедь лестница лимон листопад лодка ложка лопата лошадь луна магазин малина мандарин маршрут маяк медуза мельница метель молоко море мороз мостик музей мыло набережная наперсток нитка новость ножницы облако овраг огонь огурец одеяло озеро окно олень орех оркестр остров палатка палитра паром парус паштет песок печать пингвин пирог планета платок подкова подсолнух поезд поляна портфель посуда праздник причал пружина пуговица радуга ракета река ремень ресница ромашка рубанок ручей рыбак рюкзак самовар сапог свеча сирень скамейка скрипка слива снегирь солнце сосна станция стрекоза суббота сугроб сундук тарелка театр тетрадь тишина тополь трамвай тропинка туман тыква улитка утюг фасоль фиалка фонарь фонтан халва хвоя хлеб холм хрусталь цапля цветок чайник черника шалаш шарф шкатулка шоколад штора щавель щенок юбилей яблоко якорь ярмарка ясень ящерица'.split(' ');
+const phrase = () => Array.from({ length: 5 }, () => RU[pick(RU.length)]).join(' ');
+
+const EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.", RK = 'йцукенгшщзхъфывапролджэячсмитьбю';
+const swap = (s, a, b) => [...s].map((c) => (a.includes(c) ? b[a.indexOf(c)] : c)).join('');
+const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', і: 'i', ї: 'i', є: 'e', ґ: 'g' };
+const lat = (s) => [...s].map((c) => TR[c] ?? c).join('');
+const near = (a, b) => { // отличие не больше одной правки
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+};
+const STOP = new Set(['пароль', 'пароли', 'от', 'для', 'какой', 'мой', 'мои', 'покажи', 'дай', 'где', 'найди', 'нужен', 'у', 'на', 'в', 'к', 'и', 'с', 'мне']);
+const search = (q, strict) => {
+  const raw = q.toLowerCase().trim(); if (!raw) return items;
+  const forms = [raw, swap(raw, EN, RK), swap(raw, RK, EN)].map((s) => { const w = words(s); const k = w.filter((x) => !STOP.has(x)); return k.length ? k : w; });
+  const score = (d) => {
+    const al = SV.find((s) => s[0] === d.service) || [], hay = words([d.note, d.service, d.login, ...al].join(' ')); let best = 0;
+    const L = hay.map(lat);
+    for (const f of forms) {
+      if (!f.length) continue; let sum = 0;
+      for (const w of f) {
+        const lw = lat(w);
+        const s = hay.some((x) => x === w) ? 4 : hay.some((x) => x.startsWith(w)) ? 3 : L.some((x) => x.startsWith(lw)) ? 2.5 : w.length > 2 && hay.some((x) => x.includes(w)) ? 2 : w.length > 3 && (hay.some((x) => near(x, w) || near(x.slice(0, w.length), w)) || L.some((x) => near(x, lw))) ? 1 : 0;
+        if (!s) { sum = 0; break; } sum += s;
+      }
+      best = Math.max(best, sum / f.length);
+    }
+    return best;
+  };
+  const hits = items.map((d) => [score(d), d]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]);
+  return hits.filter((x) => !strict || x[0] > hits[0][0] - 1).map((x) => x[1]); // на вопрос отвечаем только лучшими совпадениями
+};
+
+const entry = (password, note, login, svc) => ({ id: b64(rnd(9)), password, note, login: login || '', service: svc ?? service(note), createdAt: Date.now(), changedAt: Date.now(), history: [] });
+const EXAMPLE = () => [
+  ['Tm7k-Wq3z-Rf9a-Hd5x', 'рабочий гмейл', 'anna.k@example.com'], ['nB4s-Yx8c-Kp2v-Ge6r', 'приват, карта для зарплаты', '067 000 12 34'], ['Zf5h-Lt9w-Mc3j-Qa7e', 'инста магазина', 'anna.flowers'],
+  ['admin123', 'роутер дома', ''], ['Kotik2019', 'нетфликс, общий с Олей', 'anna.k@example.com'], ['Kotik2019', 'стим', 'dragon_77'], ['vJ8d-Sg4y-Xb6n-Tu2k', 'почта мамы', 'mama.k@example.com'], ['Rw3p-Ec7m-Hz9q-Da5f', 'вайфай на даче', '']].map((x) => entry(...x));
+
+// ---------- вход, создание, лист ----------
+const DEMO = 'Это демо. Всё зашифровано и лежит только в этом браузере. Настоящие пароли сюда пока не пишите.';
+const show = (...kids) => root.replaceChildren(h('main', { class: 'gate' }, h('form', { class: 'card', onsubmit: (e) => e.preventDefault() }, ...kids)));
+const busy = async (b, text, fn) => { const t = b.textContent; b.disabled = true; b.textContent = text; await new Promise((r) => setTimeout(r, 30)); try { await fn(); } finally { b.disabled = false; b.textContent = t; } };
+
+function gateStart() {
+  const say = h('p', { class: 'err', role: 'alert' });
+  const ex = btn('Показать на примере', () => busy(ex, 'Открываю', async () => { const pw = phrase(); await create('anna', pw, EXAMPLE(), pw); app(); }), 'b go');
+  show(h('h1', {}, 'Пароли, о которых можно просто спросить'),
+    h('p', {}, 'Напишите пароль и от чего он. PassVault зашифрует запись, сам узнает сервис и найдёт её, когда спросите.'),
+    ex, btn('Создать своё хранилище', gateNew), say, h('p', { class: 'demo' }, DEMO));
+}
+function gateNew() {
+  const m = field('Мастер-пароль', 'master', { value: phrase() }), say = h('p', { class: 'err', role: 'alert' });
+  const go = h('button', { class: 'b go', type: 'submit' }, 'Создать');
+  show(h('h1', {}, 'Один пароль, который нужно запомнить'),
+    h('p', {}, 'Мы предложили фразу из пяти слов: её легко запомнить и трудно подобрать. Можно написать свою.'),
+    m.box, h('div', { class: 'row' }, btn('Другая фраза', () => { m.input.value = phrase(); say.textContent = ''; }, 't')), say, go,
+    h('p', { class: 'demo' }, 'Восстановить этот пароль не сможет никто, даже мы. На случай, если забудете, следующим шагом дадим код.'));
+  root.querySelector('form').addEventListener('submit', () => {
+    const p = cleanPw(m.input.value), w = weak(p);
+    if (p.length < 12) { say.textContent = 'Нужно не меньше 12 знаков. Проще всего взять готовую фразу.'; return; }
+    if (w) { say.textContent = w + '. Добавьте несколько слов или возьмите готовую фразу.'; return; }
+    busy(go, 'Шифрую', async () => gateSheet(await create('', p, [], '')));
+  });
+}
+async function gateSheet(r) {
+  const code = await sheetCode(r), n = pick(9), say = h('p', { class: 'err', role: 'alert' });
+  const c = field('Введите ' + ['первую', 'вторую', 'третью', 'четвёртую', 'пятую', 'шестую', 'седьмую', 'восьмую', 'девятую'][n] + ' группу с листа', 'check', { maxlength: 4 });
+  const cp = btn('Скопировать код', async () => { cp.textContent = (await copy(code.join('-'))) ? 'Код скопирован' : 'Перепишите вручную'; });
+  const box1 = h('div', { class: 'noprint f' }, c.box, say, h('button', { class: 'b go', type: 'submit' }, 'Лист сохранён'));
+  show(h('h1', {}, 'Ваш лист доступа'),
+    h('p', {}, 'Этот код открывает хранилище, если вы забыли мастер-пароль. Напечатайте или перепишите его и храните дома, как паспорт.'),
+    h('div', { class: 'code' }, code.map((g) => h('span', {}, g))),
+    h('div', { class: 'row noprint' }, window.self === window.top && btn('Напечатать', () => window.print()), cp), box1);
+  root.querySelector('form').addEventListener('submit', () => {
+    if (c.input.value.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').trim() === code[n]) app();
+    else say.textContent = 'Не совпало. Проверьте эту группу на листе.';
+  });
+}
+function gateLock() {
+  const m = field('Мастер-пароль', 'master', { type: 'password', autocomplete: 'current-password' }), say = h('p', { class: 'err', role: 'alert' });
+  const go = h('button', { class: 'b go', type: 'submit' }, 'Открыть');
+  const eye = btn('Показать', () => { const on = m.input.type === 'password'; m.input.type = on ? 'text' : 'password'; eye.textContent = on ? 'Скрыть' : 'Показать'; }, 't');
+  show(h('h1', {}, 'Хранилище закрыто'),
+    box.example && h('p', {}, 'Это пример. Его мастер-пароль: ', h('b', {}, box.example)),
+    m.box, h('div', { class: 'row' }, eye, box.example && btn('Подставить', () => { m.input.value = box.example; m.input.focus(); }, 't')), say, go,
+    h('div', { class: 'row' }, !box.example && btn('Забыли мастер-пароль?', gateRecover, 't'), btn('Стереть и начать заново', (e) => {
+      if (e.target.dataset.sure) { wipe(); box = null; gateStart(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Точно стереть всё?'; e.target.classList.add('bad'); }
+    }, 't')));
+  root.querySelector('form').addEventListener('submit', () => busy(go, 'Открываю', async () => {
+    try { await enter(await open(await kdf(m.input.value, un64(box.salt)), box.wrapM, 'master')); } catch { say.textContent = 'Пароль не подошёл. Проверьте раскладку и Caps Lock.'; m.input.select(); return; }
+    app();
+  }));
+  m.input.focus();
+}
+function gateRecover() {
+  const c = field('Код с листа доступа', 'code', { placeholder: '36 знаков' }), m = field('Новый мастер-пароль', 'master', { value: phrase() }), say = h('p', { class: 'err', role: 'alert' });
+  const go = h('button', { class: 'b go', type: 'submit' }, 'Вернуть доступ');
+  show(h('h1', {}, 'Вернуть доступ по листу'), c.box, m.box, h('div', { class: 'row' }, btn('Другая фраза', () => { m.input.value = phrase(); }, 't'), btn('Назад', gateLock, 't')), say, go);
+  root.querySelector('form').addEventListener('submit', () => busy(go, 'Проверяю', async () => {
+    const r = await readCode(c.input.value);
+    if (!r) { say.textContent = 'В коде опечатка или не хватает знаков. Сверьте его с листом.'; return; }
+    const p = cleanPw(m.input.value);
+    if (p.length < 12 || weak(p)) { say.textContent = 'Новый мастер-пароль слишком простой. Возьмите готовую фразу.'; return; }
+    let raw; try { raw = await open(await recKey(r), box.wrapR, 'recovery'); } catch { say.textContent = 'Это код от другого хранилища.'; return; }
+    const salt = rnd(16); box = { ...box, salt: b64(salt), wrapM: await seal(await kdf(p, salt), raw, 'master') }; store(box);
+    await enter(raw); app(); bot('Доступ вернулся, все записи на месте. Новый мастер-пароль уже действует, лист тоже.');
+  }));
+}
+
+// ---------- буфер обмена ----------
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* запасной способ ниже */ }
+  const t = h('textarea', { style: 'position:fixed;opacity:0' }); t.value = text; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* не вышло */ } t.remove(); return ok;
+}
+
+// ---------- главный экран ----------
+let ui = null, current = null;
+const COLORS = ['#c93a1b', '#0b5c5e', '#8a2f6b', '#4d5a1c', '#a11d33', '#2b4a8b'];
+const color = (s) => COLORS[[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length];
+const pane = (p) => { ui.app.dataset.pane = p; if (p === 'chat') ui.log.scrollTop = ui.log.scrollHeight; };
+
+function drawList() {
+  const q = ui.find.value, found = search(q);
+  ui.list.replaceChildren(...found.map((d) => {
+    const w = trouble(d), name = d.service || d.note;
+    return h('button', { type: 'button', class: 'it', 'aria-current': String(d.id === current), onclick: () => ask(d) },
+      h('span', { class: 'av', 'aria-hidden': 'true', style: 'background:' + color(name) }, name[0].toUpperCase()),
+      h('span', {}, h('b', {}, d.note), h('small', { class: w && 'w' }, w || d.login || d.service || 'без логина')));
+  }));
+  if (!found.length) ui.list.append(h('p', { style: 'padding:12px 10px' }, q ? 'Ничего не нашлось. Попробуйте другое слово.' : 'Здесь появятся ваши пароли. Запишите первый.'));
+}
+const put = (node) => { ui.log.append(node); ui.log.scrollTop = ui.log.scrollHeight; return node; };
+const me = (...t) => put(h('div', { class: 'm me' }, t.map((x) => h('span', {}, x))));
+const bot = (...kids) => put(h('div', { class: 'm' }, ...kids.map((k) => (typeof k === 'string' ? h('span', {}, k) : k))));
+
+function ask(d) { current = d.id; pane('chat'); me(d.note.split(',')[0] + '?'); card(d); drawList(); }
+function card(d) {
+  const pw = h('div', { class: 'pw' }, '••••••••••••');
+  const eye = btn('Показать', () => { const on = eye.textContent === 'Показать'; pw.textContent = on ? d.password : '••••••••••••'; eye.textContent = on ? 'Скрыть' : 'Показать'; }, 't');
+  const done = async (b, text, name) => { const ok = await copy(text); b.textContent = ok ? 'Скопирован' : 'Не вышло, нажмите «Показать»'; setTimeout(() => { b.textContent = name; }, 2500); return ok; };
+  const cp = btn('Скопировать пароль', async () => {
+    if (await done(cp, d.password, 'Скопировать пароль') && !m.querySelector('.clip')) {
+      const c = h('div', { class: 'row clip' }, h('span', { class: 'demo' }, 'Пароль останется в буфере, пока не скопируете другое.'), btn('Очистить буфер', async () => { await copy(' '); c.remove(); }, 't'));
+      m.append(c); ui.log.scrollTop = ui.log.scrollHeight;
+    }
+  }, 'b hot');
+  const lg = d.login && btn('Скопировать логин', () => done(lg, d.login, 'Скопировать логин'));
+  const m = put(h('div', { class: 'm card2' }, h('div', {}, h('h2', {}, d.note), h('span', { class: 'demo' }, [d.service, d.login].filter(Boolean).join(', ') || 'без логина')),
+    pw, h('div', { class: 'row' }, cp, lg),
+    h('div', { class: 'row' }, eye, btn('Изменить', () => edit(d), 't'), btn('Новый пароль', () => renew(d), 't'), d.history.length > 0 && btn('Прежние', () => old(d), 't'), btn('Удалить', () => remove(d), 't bad'))));
+  const w = trouble(d);
+  if (w) bot(w + '. Придумать новый?', h('div', { class: 'row' }, btn('Придумать', () => renew(d), 't')));
+}
+function old(d) { bot('Прежние пароли от «' + d.note + '»:', ...d.history.map((x) => h('div', { class: 'pw' }, x))); }
+function renew(d) {
+  const p = makePw();
+  const c1 = btn('Скопировать новый', async () => { c1.textContent = (await copy(p)) ? 'Скопирован' : 'Не вышло'; });
+  const row = h('div', { class: 'row' }, c1, btn('Сайт принял', async () => {
+    d.history = [d.password, ...d.history].slice(0, 10); d.password = p; d.changedAt = Date.now(); await save(); row.remove(); bot('Готово, теперь у «' + d.note + '» новый пароль. Прежний тоже сохранил, он в карточке.'); drawList();
+  }, 'b go'));
+  bot('Вот новый пароль. Сначала поменяйте его на самом сайте, сам я этого сделать не могу. Прежний пока действует.', h('div', { class: 'pw' }, p), row);
+}
+function edit(d) {
+  const n = field('От чего он', 'e' + d.id, { value: d.note }), l = field('Логин', 'l' + d.id, { value: d.login });
+  const m = bot(n.box, l.box, h('div', { class: 'row' }, btn('Сохранить', async () => {
+    if (!n.input.value.trim()) return; d.note = n.input.value.trim(); d.login = l.input.value.trim(); d.service = service(d.note); await save(); m.remove(); bot('Исправил: «' + d.note + '».'); drawList();
+  }, 'b go')));
+  n.input.focus();
+}
+async function remove(d) {
+  const i = items.indexOf(d); if (i < 0) return; items.splice(i, 1); current = null; await save(); drawList();
+  const m = bot('Удалил «' + d.note + '».', h('div', { class: 'row' }, btn('Вернуть', async () => { items.splice(Math.min(i, items.length), 0, d); await save(); m.remove(); bot('Вернул «' + d.note + '» на место.'); drawList(); }, 't')));
+}
+async function add(password, text) {
+  const { note, login } = splitLogin(text), d = entry(password, note, login);
+  me('••••••••••••', text);
+  const same = items.find((x) => low(x.note) === low(note) || (d.service && x.service === d.service && login && x.login === login));
+  if (same) {
+    const m = bot('У вас уже есть «' + same.note + '». Это другой аккаунт?', h('div', { class: 'row' }, btn('Да, другой', async () => { m.remove(); await keep(d); }, 'b go'), btn('Заменить пароль', async () => {
+      m.remove(); same.history = [same.password, ...same.history].slice(0, 10); same.password = password; await save(); bot('Заменил пароль у «' + same.note + '». Прежний сохранил в карточке.'); drawList();
+    })));
+  } else await keep(d);
+}
+async function keep(d) {
+  items.unshift(d); current = d.id; await save(); drawList();
+  bot('Записал и зашифровал' + (d.service ? '. Это ' + d.service : '') + (d.login ? (d.service ? ', логин ' : '. Логин ') + d.login : '') + '.');
+  const w = trouble(d); if (w) bot(w + '. Придумать новый?', h('div', { class: 'row' }, btn('Придумать', () => renew(d), 't')));
+  if (!d.login && !NOLOGIN.includes(d.service)) {
+    const l = field('Под каким именем входите? Можно пропустить', 'n' + d.id, {});
+    const m = bot(l.box, h('div', { class: 'row' }, btn('Сохранить логин', async () => { if (!l.input.value.trim()) return; d.login = l.input.value.trim(); await save(); m.remove(); bot('Логин ' + d.login + ' тоже записал.'); drawList(); }, 't'), btn('Пропустить', () => m.remove(), 't')));
+  }
+}
+function question(text) {
+  me(text); const f = search(text, true).slice(0, 4);
+  if (!f.length) bot('Такого пароля у меня нет. Спросите другим словом или впишите пароль, и я его запомню.');
+  else if (f.length === 1) { current = f[0].id; card(f[0]); drawList(); } else bot('Нашёл несколько. Какой нужен?', h('div', { class: 'row' }, f.map((d) => btn(d.note, () => ask(d), 'b'))));
+}
+
+function app() {
+  const pw = h('input', { id: 'pw', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', placeholder: 'Вставьте сюда' });
+  const note = h('input', { id: 'note', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'например, рабочий зум' });
+  const go = h('button', { class: 'b go', type: 'submit' }, 'Записать');
+  const mode = () => { go.textContent = !pw.value && note.value.trim() ? 'Спросить' : 'Записать'; };
+  pw.addEventListener('input', mode); note.addEventListener('input', mode);
+  const form = h('form', { class: 'send', onsubmit: (e) => {
+    e.preventDefault(); const p = pw.value.trim(), t = note.value.trim();
+    if (!t) { bot(p ? 'От чего этот пароль? Напишите хотя бы одно слово.' : 'Впишите пароль и от чего он. Или спросите, например: «роутер?»'); note.focus(); return; }
+    pw.value = ''; note.value = ''; mode(); if (p) add(p, t); else question(t);
+  } }, h('label', { for: 'pw' }, 'Пароль', pw), btn('Придумать', () => { pw.value = makePw(); mode(); note.focus(); }, 't'), h('label', { for: 'note' }, 'От чего он', note), go);
+  const find = h('input', { class: 'find', id: 'find', type: 'text', placeholder: 'Поиск', 'aria-label': 'Поиск', autocomplete: 'off', spellcheck: 'false', oninput: () => drawList() });
+  const list = h('div', { class: 'list' }), log = h('div', { class: 'log', 'aria-live': 'polite' });
+  ui = { find, list, log };
+  ui.app = h('div', { class: 'app', 'data-pane': items.length ? 'list' : 'chat' },
+    h('div', { class: 'side' }, h('div', { class: 'top' }, h('h1', {}, 'PassVault'), btn('Заблокировать', lock, 't')), find, list,
+      h('div', { class: 'foot' }, btn('Записать новый', () => { pane('chat'); pw.focus(); }, 'b go only'), h('p', { class: 'demo' }, 'Демо: настоящие пароли пока не пишите.'))),
+    h('div', { class: 'chat' }, btn('Все пароли', () => pane('list'), 't back'), log, form));
+  root.replaceChildren(ui.app); current = null; drawList();
+  bot('Напишите пароль и от чего он, я зашифрую и запомню. Когда понадобится, оставьте пароль пустым и просто спросите: «роутер?»');
+  const bad = items.filter(trouble);
+  if (bad.length) bot('Есть что поправить: ' + bad.map((d) => '«' + d.note.split(',')[0] + '»').join(', ') + '. Слабый или повторяющийся пароль легче украсть.', h('div', { class: 'row' }, btn('Показать первый', () => ask(bad[0]), 't')));
+}
+
+// ---------- автоблокировка через 5 минут без действий ----------
+let last = Date.now();
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { last = Date.now(); }, true);
+setInterval(() => { if (vk && Date.now() - last > 300000) lock(); }, 5000);
+
+if (!crypto?.subtle) show(h('h1', {}, 'Здесь демо не откроется'), h('p', {}, 'Браузер не даёт шифровать на этой странице. Откройте файл в свежем Chrome, Edge или Firefox.'));
+else if (box) gateLock(); else gateStart();
+}
+</script>
+</body>
+</html>
